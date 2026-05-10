@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteka Digjitale | Luan Hajdaraga</title>
+  <style>
+    :root {
+        /* Paleta e re e ngjyrave */
+        --primary: #c41e3a;    /* E kuqe e ndezur (nga rrethi i logos) */
+        --accent: #d4af37;     /* E artë/e verdhë (nga libri në logo) */
+        --dark: #1a1a1a;       /* E zezë e reduktuar (për tekst dhe theksime të vogla) */
+        --bg: #fdfdfd;         /* Sfondi i faqes */
+        --white: #ffffff;
+    }
+
+    body { 
+        font-family: 'Segoe UI', sans-serif; 
+        background: var(--bg); 
+        margin: 0; 
+        color: var(--dark); 
+    }
+    
+    /* Menuja - Tani me më shumë të kuqe */
+    nav { 
+        background: var(--primary); 
+        padding: 15px; 
+        display: flex; 
+        justify-content: center; 
+        gap: 15px; 
+        position: sticky; 
+        top: 0; 
+        z-index: 100;
+        border-bottom: 4px solid var(--accent); /* Kornizë e artë */
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    nav button { 
+        background: transparent; 
+        border: 2px solid var(--white); 
+        color: var(--white); 
+        padding: 10px 25px; 
+        cursor: pointer; 
+        border-radius: 6px; 
+        font-weight: 500;
+        transition: 0.3s; 
+    }
+
+    nav button:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    nav button.active { 
+        background: var(--white); 
+        border-color: var(--white);
+        color: var(--primary); 
+        font-weight: bold; 
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    }
+
+    header { 
+        text-align: center; 
+        padding: 30px 20px; 
+        background: var(--white); 
+        border-bottom: 5px solid var(--primary); /* Kornizë e kuqe */
+        position: relative;
+    }
+
+    /* --- Stili për logon e shkollës --- */
+    .header-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .logo-shkolla {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 4px solid var(--accent); /* Kornizë e artë rreth logos */
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        object-fit: cover;
+    }
+
+    h1 { color: var(--primary); margin: 0; font-size: 2rem; }
+    header p { color: var(--dark); font-weight: 500; margin-top: 5px; opacity: 0.8; }
+
+    .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Kutitë e kërkimit dhe Identifikimit */
+    .box { 
+        background: var(--white); 
+        padding: 30px; 
+        border-radius: 12px; 
+        box-shadow: 0 5px 25px rgba(0,0,0,0.06); 
+        border-top: 5px solid var(--primary); /* Vijë e kuqe lart */
+        border-bottom: 2px solid var(--accent); /* Vijë e artë poshtë */
+    }
+
+    h2 { color: var(--primary); border-bottom: 3px solid var(--accent); padding-bottom: 10px; }
+
+    input { 
+        width: 100%; 
+        padding: 12px; 
+        margin: 10px 0 20px; 
+        border: 2px solid #eee; 
+        border-radius: 8px; 
+        box-sizing: border-box; 
+        font-size: 1rem;
+        transition: 0.3s;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+    }
+
+    .btn { 
+        width: 100%; 
+        background: var(--primary); /* Butoni kryesor i kuq */
+        color: var(--white); 
+        padding: 14px; 
+        border: none; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        font-size: 1.1rem;
+        transition: 0.3s;
+        border: 2px solid transparent;
+    }
+
+    .btn:hover { 
+        background: var(--white); 
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    /* Rrjeta e librave */
+    .book-grid { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+        gap: 20px; 
+        margin-top: 25px; 
+    }
+
+    .card { 
+        background: var(--white); 
+        padding: 20px; 
+        border-radius: 10px; 
+        border-left: 6px solid var(--accent); /* Vijë e artë anash */
+        box-shadow: 0 2px 5px rgba(0,0,0,0.03); 
+        transition: 0.3s;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .card:hover { 
+        transform: translateY(-5px); 
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08); 
+    }
+
+    .card div:first-child { 
+        font-size: 1.2rem; 
+        font-weight: bold;
+        margin-bottom: 8px; 
+        color: var(--primary); /* Titulli i librit i kuq */
+    }
+
+    /* Kartela e nxënësit */
+    .student-book { 
+        background: #fdf2f4; /* E kuqe e lehtë */
+        padding: 15px; 
+        border-radius: 8px; 
+        margin-bottom: 15px; 
+        border-left: 5px solid var(--primary); 
+    }
+
+    #loading { text-align: center; color: var(--primary); font-weight: bold; padding: 50px; font-size: 1.2rem; }
+</style>
+</head>
+<body>
+
+<nav id="navBar" style="display: none;">
+    <button onclick="shfaq('librat')" id="tab-librat" class="active">Kërko libër
+    </button>
+    <button onclick="shfaq('kartela')" id="tab-kartela">Kartela ime</button>
+</nav>
+
+<div id="loading">Duke sinkronizuar databazën me Google Sheets...</div>
+
+<div class="container" id="mainContent" style="display: none;">
+    
+    <div id="librat" class="page active">
+        <div class="box">
+            <h2 style="margin-top:0; color: var(--p);">Biblioteka digjitale | Luan Hajdaraga</h2>
+            <input type="text" id="findBook" placeholder="Shkruaj titullin ose autorin e librit...">
+            <div id="grid" class="book-grid"></div>
+        </div>
+    </div>
+
+    <div id="kartela" class="page">
+        <div id="loginSection" class="box" style="max-width: 450px; margin: auto;">
+            <h2 style="text-align:center; color: var(--p);">Hyrja për Nxënës</h2>
+            <p style="text-align:center; color: #64748b; margin-bottom: 25px;">Vendosni të dhënat për të parë librat që keni tërhequr.</p>
+            
+            <label style="font-weight: bold;">Përdoruesi:</label>
+            <input type="text" id="user" placeholder="Psh: erion.hoxha">
+            
+            <label style="font-weight: bold;">Fjalëkalimi:</label>
+            <input type="password" id="pass" placeholder="Fjalëkalimi juaj">
+            
+            <button class="btn" onclick="login()">Hap Kartelën</button>
+        </div>
+
+        <div id="infoSection" class="box" style="display:none;">
+            <div id="userData"></div>
+            <button onclick="logout()" style="background:#ef4444; margin-top:25px;" class="btn">Dil nga sistemi</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbztqP5fjZ7Qo2zrT01NieRLM9xDiN1zoWMlTvwq_JErVilBJ1ohDLETYxhVCPizKZOu/exec";
+
+    let dbLibrat = [];
+    let dbNxenesit = [];
+
+    function merrTeDhenat(data) {
+        dbLibrat = data.librat;
+        dbNxenesit = data.nxenesit;
+        
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('navBar').style.display = 'flex';
+        document.getElementById('mainContent').style.display = 'block';
+        
+        render(dbLibrat);
+    }
+
+    function shfaq(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById('tab-'+id).classList.add('active');
+    }
+
+    function render(data) {
+        const g = document.getElementById('grid');
+        g.innerHTML = data.map(b => (b.Titulli || b.TITULLI) ? `
+            <div class="card">
+                <div style="font-weight:bold; color:var(--p); font-size:1.1rem; margin-bottom:8px;">${b.Titulli || b.TITULLI}</div>
+                <div style="font-size:0.95rem; color:#475569;"><strong>Autori:</strong> ${b.Autori || '-'}</div>
+                <div style="font-size:0.95rem; color:#475569;"><strong>Botimi:</strong> ${b.Botimi || '-'}</div>
+                <div style="font-size:0.9rem; margin-top:10px; color:#16a34a; font-weight:bold; background:#dcfce7; display:inline-block; padding:3px 10px; border-radius:5px;">Gjendje: ${b.Njesia || 0} copë</div>
+            </div>
+        ` : '').join('');
+    }
+
+    document.getElementById('findBook').oninput = (e) => {
+        const t = e.target.value.toLowerCase().trim();
+        render(dbLibrat.filter(b => Object.values(b).some(v => String(v).toLowerCase().includes(t))));
+    };
+
+    function login() {
+        const u = document.getElementById('user').value.toLowerCase().trim();
+        const p = document.getElementById('pass').value.trim();
+
+        if(!u || !p) { alert("Plotësoni të dyja fushat!"); return; }
+
+        const rreshtatNxenesit = dbNxenesit.filter(n => 
+            String(n.Username).toLowerCase() === u && 
+            String(n.Fjalekalimi) === p
+        );
+
+        if(rreshtatNxenesit.length > 0) {
+            const nx = rreshtatNxenesit[0];
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('infoSection').style.display = 'block';
+            
+            let listaLibraveHTML = "";
+            let kaLibra = false;
+
+            rreshtatNxenesit.forEach(rresht => {
+                if(rresht.Libri_i_Marre && rresht.Libri_i_Marre.trim() !== "") {
+                    kaLibra = true;
+                    listaLibraveHTML += `
+                        <div class="student-book">
+                            <div style="font-size:1.1rem; color:var(--p);"><strong>${rresht.Libri_i_Marre}</strong></div>
+                            <div style="font-size:0.9rem; color:#475569;">Marrë më: ${rresht.Data_Marrjes || '-'}</div>
+                            <div style="font-size:0.9rem; color:#e11d48; font-weight:bold;">Afati i Kthimit: ${rresht.Data_Kthimiti || rresht.Data_Kthimit || '-'}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            document.getElementById('userData').innerHTML = `
+                <h2 style="color:var(--p); border-bottom: 2px solid var(--s); padding-bottom: 10px;">Kartela Digjitale: ${nx.Emri_Mbiemri}</h2>
+                <p style="color:#64748b; margin-bottom: 20px;">Lista e librave që keni aktualisht në ngarkim:</p>
+                ${kaLibra ? listaLibraveHTML : '<div style="background:#fefce8; padding:15px; border-left:4px solid #eab308; color:#854d0e;">Nuk keni asnjë libër të tërhequr aktualisht.</div>'}
+            `;
+        } else { 
+            alert("Të dhëna të gabuara! Kontrolloni përdoruesin dhe fjalëkalimin."); 
+        }
+    }
+
+    function logout() {
+        document.getElementById('loginSection').style.display = 'block';
+        document.getElementById('infoSection').style.display = 'none';
+        document.getElementById('user').value = '';
+        document.getElementById('pass').value = '';
+    }
+
+    const script = document.createElement('script');
+    script.src = APPS_SCRIPT_URL;
+    document.body.appendChild(script);
+
+</script>
+</body>
+</html>
